@@ -41,6 +41,8 @@ MonoBehaviour:
   - Fire
   - RespawnSpaceship
   - LoadGameplayScene
+  - RPC_Picked
+  - RPC_Released
   DisableAutoOpenWizard: 1
   ShowSettings: 0
   DevRegionSetOnce: 0
