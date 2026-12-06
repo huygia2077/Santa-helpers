@@ -10,6 +10,9 @@ public class Player : MonoBehaviourPun
     public float speed = 5f;
     [Header("Nickname")]
     public TMP_Text nicknameText;
+    [Header("Handle")]
+    public PlayerHand hand;
+    [field: SerializeField] public float interactRange {get; private set;}
 
     void Start()
     {
@@ -30,6 +33,7 @@ public class Player : MonoBehaviourPun
     void Update()
     {
         Movement();
+        Controll();
     }
 
     void Movement()
@@ -63,5 +67,43 @@ public class Player : MonoBehaviourPun
         Vector2 moveDirection = new Vector2(moveX, moveY).normalized;
 
         rb.linearVelocity = moveDirection * speed;
+    }
+
+    void Controll()
+    {
+        if(Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            InteractItem();
+        }
+    }
+
+    void InteractItem()
+    {
+        if(ObjectDetector.instance == null) return;
+
+        Vector3 mousePos = Calculator.GetMousePos();
+
+        Item item = ObjectDetector.instance.GetObject(this, mousePos);
+
+        if(hand.IsFree() && item != null)
+        {
+            item.Picked(this);
+            return;
+        }
+
+        if(!hand.IsFree())
+        {
+            if(item!= null)
+            {
+                item.Touched(this);
+            }
+            else
+            {
+                if(!Calculator.IsInsideCircle(transform.position, interactRange, mousePos)) return;
+                if(GridManager.instance.HasItemOnTable(mousePos)) return;
+                
+                hand.holdingObject.Released(this, GridManager.instance.GetTableCenterWorld(mousePos));
+            }
+        }
     }
 }
