@@ -18,9 +18,3 @@ public enum ItemName
     dynamic_Square,
     dynamic_Human,
 }
-
-public enum PlayerHandState
-{
-    Free,
-    Holding,
-}
