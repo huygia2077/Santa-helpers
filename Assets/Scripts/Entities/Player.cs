@@ -1,109 +1,131 @@
-// using UnityEngine;
-// using UnityEngine.InputSystem;
-// using Photon.Pun;
-// using TMPro;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using Mirror;
+using TMPro;
 
-// public class Player : MonoBehaviourPun
-// {
-//     private Rigidbody2D rb;
-//     [Header("Movement")]
-//     public float speed = 5f;
-//     [Header("Nickname")]
-//     public TMP_Text nicknameText;
-//     [Header("Handle")]
-//     public PlayerHand hand;
-//     [field: SerializeField] public float interactRange {get; private set;}
+public class Player : NetworkBehaviour
+{
+    private Rigidbody2D rb;
+    [Header("Movement")]
+    public float speed = 5f;
+    [Header("Nickname")]
+    public TMP_Text nicknameText;
+    [Header("Handle")]
+    // public PlayerHand hand;
+    [field: SerializeField] public float interactRange {get; private set;}
 
-//     void Start()
-//     {
-//         DontDestroyOnLoad(gameObject);
-//         GetComponents();
-//         AssignName();
-//     }
+    void Start()
+    {
+        DontDestroyOnLoad(gameObject);
+        GetComponents();
+        SetNickname();
+    }
 
-//     void GetComponents()
-//     {
-//         rb = GetComponent<Rigidbody2D>();
-//     }
-//     void AssignName()
-//     {
-//         nicknameText.text = photonView.Owner.NickName;
-//     }
+    void SetNickname()
+    {
+        if (isOwned)
+        {
+            CmdSetNickname(Prefs.GetString(PKey.NICKNAME));
+        }
+    }
 
-//     void Update()
-//     {
-//         Movement();
-//         Controll();
-//     }
+    [Command]
+    void CmdSetNickname(string newName)
+    {
+        RpcSetNickname(newName);
+    }
 
-//     void Movement()
-//     {
-//         if (photonView.IsMine == false)
-//         {
-//             return;
-//         }
+    [ClientRpc]
+    void RpcSetNickname(string newName)
+    {
+        nicknameText.text = newName;
+    }
 
-//         float moveX = 0f;
-//         float moveY = 0f;
+    void GetComponents()
+    {
+        rb = GetComponent<Rigidbody2D>();
+    }
 
-//         if (Keyboard.current.wKey.isPressed)
-//         {
-//             moveY = 1f;
-//         }
-//         else if (Keyboard.current.sKey.isPressed)
-//         {
-//             moveY = -1f;
-//         }
+    void Update()
+    {
+        Movement();
+        Controll();
+    }
 
-//         if (Keyboard.current.dKey.isPressed)
-//         {
-//             moveX = 1f;
-//         }
-//         else if (Keyboard.current.aKey.isPressed)
-//         {
-//             moveX = -1f;
-//         }
+    void Movement()
+    {
+        if (!isOwned)
+        {
+            rb.bodyType = RigidbodyType2D.Kinematic;
+            return;
+        }
 
-//         Vector2 moveDirection = new Vector2(moveX, moveY).normalized;
+        float moveX = 0f;
+        float moveY = 0f;
 
-//         rb.linearVelocity = moveDirection * speed;
-//     }
+        if (Keyboard.current.wKey.isPressed)
+        {
+            moveY = 1f;
+        }
+        else if (Keyboard.current.sKey.isPressed)
+        {
+            moveY = -1f;
+        }
 
-//     void Controll()
-//     {
-//         if(Mouse.current.leftButton.wasPressedThisFrame)
-//         {
-//             InteractItem();
-//         }
-//     }
+        if (Keyboard.current.dKey.isPressed)
+        {
+            moveX = 1f;
+        }
+        else if (Keyboard.current.aKey.isPressed)
+        {
+            moveX = -1f;
+        }
 
-//     void InteractItem()
-//     {
-//         if(ObjectDetector.instance == null) return;
+        Vector2 moveDirection = new Vector2(moveX, moveY).normalized;
 
-//         Vector3 mousePos = Calculator.GetMousePos();
+        rb.linearVelocity = moveDirection * speed;
+    }
 
-//         Item item = ObjectDetector.instance.GetObject(this, mousePos);
+    void Controll()
+    {
+        if (isOwned == false)
+        {
+            return;
+        }
 
-//         if(hand.IsFree() && item != null)
-//         {
-//             item.Picked(this);
-//             return;
-//         }
+        if(Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            // InteractItem();
+        }
+    }
 
-//         if(!hand.IsFree())
-//         {
-//             if(item!= null)
-//             {
-//                 item.Touched(this);
-//             }
-//             else
-//             {
-//                 if(!Calculator.IsInsideCircle(transform.position, interactRange, mousePos)) return;
-//                 if(GridManager.instance.HasItemOnTable(mousePos)) return;
+    // void InteractItem()
+    // {
+    //     if(ObjectDetector.instance == null) return;
+
+    //     Vector3 mousePos = Calculator.GetMousePos();
+
+    //     Item item = ObjectDetector.instance.GetObject(this, mousePos);
+
+    //     if(hand.IsFree() && item != null)
+    //     {
+    //         item.Picked(this);
+    //         return;
+    //     }
+
+    //     if(!hand.IsFree())
+    //     {
+    //         if(item!= null)
+    //         {
+    //             item.Touched(this);
+    //         }
+    //         else
+    //         {
+    //             if(!Calculator.IsInsideCircle(transform.position, interactRange, mousePos)) return;
+    //             if(GridManager.instance.HasItemOnTable(mousePos)) return;
                 
-//                 hand.holdingObject.Released(this, GridManager.instance.GetTableCenterWorld(mousePos));
-//             }
-//         }
-//     }
-// }
+    //             hand.holdingObject.Released(this, GridManager.instance.GetTableCenterWorld(mousePos));
+    //         }
+    //     }
+    // }
+}

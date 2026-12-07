@@ -1,57 +1,53 @@
-// using UnityEngine;
-// using Photon.Pun;
-// using TMPro;
+using UnityEngine;
+using Mirror;
+using TMPro;
+using EpicTransport;
 
-// public class LobbyManager : MonoBehaviourPunCallbacks
-// {
-//     public GameObject playerPrefab;
-//     public Vector3 spawnPosition;
-//     public TMP_Text startButtonText;
+public class LobbyManager : NetworkBehaviour
+{
+    public TMP_Text startButtonText;
+    public TMP_InputField roomCodeInputField;
 
+    void Start()
+    {
+        SetupStartButton();
+        SetupRoomCodeField();
+    }
 
-//     // spawn player
-//     void Start()
-//     {
-//         SpawnPlayer();
-//         SetupStartButton();
-//     }
+    void SetupStartButton()
+    {
+        if (!isServer)
+        {
+            startButtonText.text = "Waiting for host...";
+        }
+        else
+        {
+            startButtonText.text = "Start";
+        }
+    }
 
-//     void SetupStartButton()
-//     {
-//         if (!PhotonNetwork.IsMasterClient)
-//         {
-//             startButtonText.text = "Waiting for host...";
-//         }
-//         else
-//         {
-//             startButtonText.text = "Start";
-//         }
-//     }
+    void SetupRoomCodeField()
+    {
+        if (roomCodeInputField == null) return;
+        roomCodeInputField.readOnly = true;
+        roomCodeInputField.text = GetRoomCode();
+    }
 
-//     public override void OnMasterClientSwitched(Photon.Realtime.Player newMasterClient)
-//     {
-//         SetupStartButton();
-//     }
+    public void StartGame()
+    {
+        if (!isServer) return;
 
-//     public void SpawnPlayer()
-//     {
-//         GameObject player = PhotonNetwork.Instantiate(playerPrefab.name, spawnPosition, Quaternion.identity);
-//     }
+        NetworkManager.singleton.maxConnections = NetworkServer.connections.Count;
+        NetworkManager.singleton.ServerChangeScene("Gameplay");
+    }
 
-//     public void OnStartGame()
-//     {
-//         if (!PhotonNetwork.IsMasterClient) return;
+    public string GetRoomCode()
+    {
+        return isServer ? EOSSDKComponent.LocalUserProductIdString : NetworkManager.singleton.networkAddress;
+    }
 
-//         PhotonNetwork.CurrentRoom.IsOpen = false;
-//         PhotonNetwork.CurrentRoom.IsVisible = false;
-
-
-//         photonView.RPC("LoadGameplayScene", RpcTarget.All);
-//     }
-
-//     [PunRPC]
-//     private void LoadGameplayScene()
-//     {
-//         PhotonNetwork.LoadLevel("Gameplay");
-//     }
-// }
+    public void CopyRoomCode()
+    {
+        GUIUtility.systemCopyBuffer = GetRoomCode();
+    }
+}

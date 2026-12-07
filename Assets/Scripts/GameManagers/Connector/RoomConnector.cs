@@ -1,41 +1,38 @@
-// using UnityEngine;
-// using TMPro;
-// using Photon.Pun;
-// using Photon.Realtime;
+using UnityEngine;
+using TMPro;
+using Mirror;
 
-// public class RoomConnector : MonoBehaviourPunCallbacks
-// {
-//     public TMP_InputField roomNameInputField;
-//     public TMP_InputField playerNameInputField;
+public class RoomConnector : MonoBehaviour
+{
+    public TMP_InputField roomNameInputField;
+    public TMP_InputField playerNameInputField;
+
+    void Start()
+    {
+        playerNameInputField.text = Prefs.GetString(PKey.NICKNAME);
+    }
 
 
-//     public void CreateRoom()
-//     {
-//         SavePlayerName();
-//         PhotonNetwork.CreateRoom(roomNameInputField.text, 
-//         new RoomOptions() { MaxPlayers = 4 }, null);
-//     }
+    public void CreateRoom()
+    {
+        SavePlayerName();
+        NetworkManager.singleton.maxConnections = 4;
+        NetworkManager.singleton.StartHost();
+    }
 
-//     public void JoinRoom()
-//     {
-//         SavePlayerName();
-//         PhotonNetwork.JoinRoom(roomNameInputField.text);
-//     }
+    public void JoinRoom()
+    {
+        SavePlayerName();
+        NetworkManager.singleton.networkAddress = roomNameInputField.text.Trim();
+        NetworkManager.singleton.StartClient();
+    }
 
-//     private void SavePlayerName()
-//     {
-//         if (string.IsNullOrWhiteSpace(playerNameInputField.text))
-//         {
-//             PhotonNetwork.NickName = "Player " + Random.Range(100, 999);
-//         }
-//         else
-//         {
-//             PhotonNetwork.NickName = playerNameInputField.text;
-//         }
-//     }
+    private void SavePlayerName()
+    {
+        string finalName = string.IsNullOrWhiteSpace(playerNameInputField.text)
+            ? "Player " + Random.Range(100, 999)
+            : playerNameInputField.text;
 
-//     public override void OnJoinedRoom()
-//     {
-//         PhotonNetwork.LoadLevel("Lobby");
-//     }
-// }
+        Prefs.SetString(PKey.NICKNAME, finalName);
+    }
+}
