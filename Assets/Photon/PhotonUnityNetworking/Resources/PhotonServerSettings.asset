@@ -43,6 +43,7 @@ MonoBehaviour:
   - LoadGameplayScene
   - RPC_Picked
   - RPC_Released
+  - PunRPC_Picked
   DisableAutoOpenWizard: 1
   ShowSettings: 0
   DevRegionSetOnce: 0

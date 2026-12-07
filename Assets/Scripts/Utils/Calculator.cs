@@ -5,8 +5,7 @@ public class Calculator
 {
     private static Camera mainCamera;
 
-    public static Vector3 GetMousePos()
-    {
+    public static Vector3 GetMousePos(){
         if (Mouse.current == null) return Vector3.zero;
 
         if (mainCamera == null)
@@ -23,8 +22,7 @@ public class Calculator
         return worldPos;
     }
 
-    public static bool IsInsideCircle(Vector3 center, float radius, Vector3 point)
-    {
+    public static bool IsInsideCircle(Vector3 center, float radius, Vector3 point){
         return ((Vector2)(point - center)).sqrMagnitude <= radius * radius;
     }
 }
