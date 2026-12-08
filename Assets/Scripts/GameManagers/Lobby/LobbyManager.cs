@@ -1,24 +1,22 @@
 using UnityEngine;
-using Photon.Pun;
+using Mirror;
 using TMPro;
+using EpicTransport;
 
-public class LobbyManager : MonoBehaviourPunCallbacks
+public class LobbyManager : NetworkBehaviour
 {
-    public GameObject playerPrefab;
-    public Vector3 spawnPosition;
     public TMP_Text startButtonText;
+    public TMP_InputField roomCodeInputField;
 
-
-    // spawn player
     void Start()
     {
-        SpawnPlayer();
         SetupStartButton();
+        SetupRoomCodeField();
     }
 
     void SetupStartButton()
     {
-        if (!PhotonNetwork.IsMasterClient)
+        if (!isServer)
         {
             startButtonText.text = "Waiting for host...";
         }
@@ -28,30 +26,28 @@ public class LobbyManager : MonoBehaviourPunCallbacks
         }
     }
 
-    public override void OnMasterClientSwitched(Photon.Realtime.Player newMasterClient)
+    void SetupRoomCodeField()
     {
-        SetupStartButton();
+        if (roomCodeInputField == null) return;
+        roomCodeInputField.readOnly = true;
+        roomCodeInputField.text = GetRoomCode();
     }
 
-    public void SpawnPlayer()
+    public void StartGame()
     {
-        GameObject player = PhotonNetwork.Instantiate(playerPrefab.name, spawnPosition, Quaternion.identity);
+        if (!isServer) return;
+
+        NetworkManager.singleton.maxConnections = NetworkServer.connections.Count;
+        NetworkManager.singleton.ServerChangeScene("Gameplay");
     }
 
-    public void OnStartGame()
+    public string GetRoomCode()
     {
-        if (!PhotonNetwork.IsMasterClient) return;
-
-        PhotonNetwork.CurrentRoom.IsOpen = false;
-        PhotonNetwork.CurrentRoom.IsVisible = false;
-
-
-        photonView.RPC("LoadGameplayScene", RpcTarget.All);
+        return isServer ? EOSSDKComponent.LocalUserProductIdString : NetworkManager.singleton.networkAddress;
     }
 
-    [PunRPC]
-    private void LoadGameplayScene()
+    public void CopyRoomCode()
     {
-        PhotonNetwork.LoadLevel("Gameplay");
+        GUIUtility.systemCopyBuffer = GetRoomCode();
     }
 }

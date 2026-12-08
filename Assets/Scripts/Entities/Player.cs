@@ -1,9 +1,9 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Photon.Pun;
+using Mirror;
 using TMPro;
 
-public class Player : MonoBehaviourPun
+public class Player : NetworkBehaviour
 {
     private Rigidbody2D rb;
     [Header("Movement")]
@@ -18,16 +18,32 @@ public class Player : MonoBehaviourPun
     {
         DontDestroyOnLoad(gameObject);
         GetComponents();
-        AssignName();
+        SetNickname();
+    }
+
+    void SetNickname()
+    {
+        if (isOwned)
+        {
+            CmdSetNickname(Prefs.GetString(PKey.NICKNAME));
+        }
+    }
+
+    [Command]
+    void CmdSetNickname(string newName)
+    {
+        RpcSetNickname(newName);
+    }
+
+    [ClientRpc]
+    void RpcSetNickname(string newName)
+    {
+        nicknameText.text = newName;
     }
 
     void GetComponents()
     {
         rb = GetComponent<Rigidbody2D>();
-    }
-    void AssignName()
-    {
-        nicknameText.text = photonView.Owner.NickName;
     }
 
     void Update()
@@ -38,8 +54,9 @@ public class Player : MonoBehaviourPun
 
     void Movement()
     {
-        if (photonView.IsMine == false)
+        if (!isOwned)
         {
+            rb.bodyType = RigidbodyType2D.Kinematic;
             return;
         }
 
@@ -71,6 +88,11 @@ public class Player : MonoBehaviourPun
 
     void Controll()
     {
+        if (isOwned == false)
+        {
+            return;
+        }
+
         if(Mouse.current.leftButton.wasPressedThisFrame)
         {
             InteractItem();
@@ -100,6 +122,7 @@ public class Player : MonoBehaviourPun
             else
             {
                 if(!Calculator.IsInsideCircle(transform.position, interactRange, mousePos)) return;
+                if(!GridManager.instance.IsOnTable(mousePos)) return;
                 if(GridManager.instance.HasItemOnTable(mousePos)) return;
                 
                 hand.holdingObject.Released(this, GridManager.instance.GetTableCenterWorld(mousePos));

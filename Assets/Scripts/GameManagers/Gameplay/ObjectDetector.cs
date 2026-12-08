@@ -1,8 +1,8 @@
 using UnityEngine;
-using Photon.Pun;
+using Mirror;
 using System;
 
-public class ObjectDetector : MonoBehaviourPun
+public class ObjectDetector : MonoBehaviour
 {
     public static ObjectDetector instance { get; private set; }
     [field:SerializeField] public LayerMask itemLayer {get; private set;}
@@ -25,7 +25,7 @@ public class ObjectDetector : MonoBehaviourPun
 
         if (hit == null) return null;
 
-        return hit.TryGetComponent(out Item item) ? item : hit.GetComponentInParent<Item>();
+        return hit.TryGetComponent(out Item item) ? item : (Item)hit.GetComponentInParent(typeof(Item));
     }
 
 }

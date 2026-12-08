@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class PlayerHand : MonoBehaviour
+public class PlayerHand : MonoBehaviour, IHand
 {
     public HoldableItem holdingObject {get; private set;}
 

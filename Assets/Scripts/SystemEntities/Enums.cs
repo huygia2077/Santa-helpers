@@ -1,20 +1,26 @@
 public enum ItemName
 {
-    None,
-    static_Oven,
-    static_Dropper,
-    static_TrashBin,
-    static_DropperBin,
+    NONE,
+    STATIC_OVEN,
+    STATIC_TRASH_BIN,
+    STATIC_DROPPER,
+    STATIC_DROPPER_BIN,
 
-    static_Eggs,
-    static_Flours,
-    static_Butters,
+    STATIC_EGGS,
+    STATIC_FLOURS,
+    STATIC_BUTTERS,
     
-    dynamic_Chocolate, 
-    dymanic_Vani,
-    dynamic_Coffee,
+    DYNAMIC_CHOCOLATE, 
+    DYNAMIC_VANI,
+    DYNAMIC_COFFEE,
 
-    dynamic_Circle,
-    dynamic_Square,
-    dynamic_Human,
+    DYNAMIC_CIRCLE,
+    DYNAMIC_SQUARE,
+    DYNAMIC_HUMAN,
+}
+
+public enum PKey{
+    NICKNAME,
+    MUSIC_VOLUMN,
+    SFX_VOLUMN
 }

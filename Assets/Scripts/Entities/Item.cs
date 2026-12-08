@@ -1,7 +1,7 @@
 using UnityEngine;
-using Photon.Pun;
+using Mirror;
 
-public abstract class Item : MonoBehaviourPunCallbacks, IInteractable
+public abstract class Item : NetworkBehaviour, IInteractable
 {
     [field: SerializeField] public ItemName ItemName { get; protected set; }
     public virtual void Touched(Player source)

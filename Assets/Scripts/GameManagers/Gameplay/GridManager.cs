@@ -22,9 +22,7 @@ public class GridManager : MonoBehaviour
 
     public bool HasItemOnTable(Vector3 worldPos)
     {
-        if (!GridManager.instance.IsOnTable(worldPos)) return false;
-
-        Vector3 cellCenter = GridManager.instance.GetTableCenterWorld(worldPos);
+        Vector3 cellCenter = GetTableCenterWorld(worldPos);
         Collider2D hit = Physics2D.OverlapBox(cellCenter, new Vector2(0.8f, 0.8f), 0f, ObjectDetector.instance.itemLayer);
         
         return hit != null;
@@ -32,7 +30,6 @@ public class GridManager : MonoBehaviour
 
     public Vector3 GetTableCenterWorld(Vector3 position)
     {
-        if (!IsOnTable(position)) return Vector3.zero;
         return table.GetCellCenterWorld(table.WorldToCell(position));
     }
 

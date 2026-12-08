@@ -1,5 +1,5 @@
 using UnityEngine;
-using Photon.Pun;
+using Mirror;
 
 public class CameraBehaviour : MonoBehaviour
 {
@@ -28,11 +28,12 @@ public class CameraBehaviour : MonoBehaviour
 
     private void FindLocalPlayer()
     {
-        foreach (PhotonView view in FindObjectsByType<PhotonView>(FindObjectsSortMode.None))
+        foreach (Object obj in FindObjectsByType(typeof(NetworkIdentity), FindObjectsSortMode.None))
         {
-            if (view.IsMine && view.GetComponent<Player>() != null)
+            NetworkIdentity identity = (NetworkIdentity)obj;
+            if (identity.isOwned && identity.GetComponent(typeof(Player)) != null)
             {
-                target = view.transform;
+                target = identity.transform;
                 break;
             }
         }

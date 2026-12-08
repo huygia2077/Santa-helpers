@@ -1,41 +1,38 @@
 using UnityEngine;
 using TMPro;
-using Photon.Pun;
-using Photon.Realtime;
+using Mirror;
 
-public class RoomConnector : MonoBehaviourPunCallbacks
+public class RoomConnector : MonoBehaviour
 {
     public TMP_InputField roomNameInputField;
     public TMP_InputField playerNameInputField;
+
+    void Start()
+    {
+        playerNameInputField.text = Prefs.GetString(PKey.NICKNAME);
+    }
 
 
     public void CreateRoom()
     {
         SavePlayerName();
-        PhotonNetwork.CreateRoom(roomNameInputField.text, 
-        new RoomOptions() { MaxPlayers = 4 }, null);
+        NetworkManager.singleton.maxConnections = 4;
+        NetworkManager.singleton.StartHost();
     }
 
     public void JoinRoom()
     {
         SavePlayerName();
-        PhotonNetwork.JoinRoom(roomNameInputField.text);
+        NetworkManager.singleton.networkAddress = roomNameInputField.text.Trim();
+        NetworkManager.singleton.StartClient();
     }
 
     private void SavePlayerName()
     {
-        if (string.IsNullOrWhiteSpace(playerNameInputField.text))
-        {
-            PhotonNetwork.NickName = "Player " + Random.Range(100, 999);
-        }
-        else
-        {
-            PhotonNetwork.NickName = playerNameInputField.text;
-        }
-    }
+        string finalName = string.IsNullOrWhiteSpace(playerNameInputField.text)
+            ? "Player " + Random.Range(100, 999)
+            : playerNameInputField.text;
 
-    public override void OnJoinedRoom()
-    {
-        PhotonNetwork.LoadLevel("Lobby");
+        Prefs.SetString(PKey.NICKNAME, finalName);
     }
 }
