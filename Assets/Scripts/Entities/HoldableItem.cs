@@ -1,85 +1,104 @@
-// using UnityEngine;
-// using Photon.Pun;
-// public class HoldableItem : Item
-// {
-//     private Collider2D col2d;
-//     private PhotonTransformView ptv;
-//     private PhotonView pv;
-//     public bool isHeld = false;
-//     void SetHold(bool value)
-//     {
-//         isHeld = value;
-//     }
+using UnityEngine;
+using Mirror;
 
-//     void SetCollider(bool value){
-//         if (col2d==null) return;
-//         col2d.enabled = value;
-//     }
-//     void SetPhotonTransform(bool value)
-//     {
-//         if (ptv==null) return;
-//         ptv.enabled = value;
-//     }
-//     void RequestOwnership()
-//     {
-//         pv.RequestOwnership();
-//     }
-//     void Start()
-//     {
-//         col2d = GetComponentInChildren<Collider2D>();
-//         ptv = GetComponent<PhotonTransformView>();
-//         pv = GetComponent<PhotonView>();
-//     }
+public class HoldableItem : Item
+{
+    private Collider2D col2d;
+    private NetworkTransformUnreliable ntu;
+    public bool isLocked = false;
 
-//     public override void Touched(Player source)
-//     {
-        
-//     }
-//     public override void Picked(Player source)
-//     {
-//         if (isHeld) return;
-        
-//         RequestOwnership();
-//         pv.RPC("RPC_Picked", RpcTarget.All, source.photonView.ViewID);
+    void SetLock(bool value)
+    {
+        isLocked = value;
+    }
 
-//     }
-//     public override void Released(Player source, Vector3 position)
-//     {
-//         if (!isHeld) return;
+    void SetCollider(bool value)
+    {
+        if (col2d == null) return;
+        col2d.enabled = value;
+    }
 
-//         PhotonNetwork.RemoveRPCs(pv.Owner);
+    void SetNetworkTransform(bool value)
+    {
+        if (ntu == null) return;
+        ntu.enabled = value;
+    }
 
-//         pv.RPC(nameof(RPC_Released), RpcTarget.All, source.photonView.ViewID, position);
-//     }
+    void Awake()
+    {
+        col2d = GetComponentInChildren<Collider2D>();
+        ntu = GetComponent<NetworkTransformUnreliable>();
+    }
 
-//     [PunRPC]
-//     private void RPC_Picked(int playerViewID)
-//     {
-//         PhotonView playerView = PhotonView.Find(playerViewID);
-//         Player player = playerView.GetComponent<Player>();
+    public override void Touched(Player source) { }
 
-//         SetHold(true);
-//         SetCollider(false);
-//         SetPhotonTransform(false);
+    public override void Picked(Player source)
+    {
+        if (isLocked || source == null) return;
 
-//         player.hand.Pick(this);
-//     }
+        CmdPicked(source.netId);
+    }
 
-//     [PunRPC]
-//     private void RPC_Released(int playerViewID, Vector3 position)
-//     {
-//         PhotonView playerView = PhotonView.Find(playerViewID);
+    public override void Released(Player source, Vector3 position)
+    {
+        if (!isLocked || source == null) return;
 
-//         if (playerView.TryGetComponent(out Player source))
-//         {
-//             source.hand.Drop();
-//         }
+        CmdReleased(source.netId, position);
+    }
 
-//         transform.position = position;
+    [Command(requiresAuthority = false)]
+    private void CmdPicked(uint playerNetId)
+    {
+        if (isLocked) return;
+        if (!NetworkServer.spawned.TryGetValue(playerNetId, out NetworkIdentity playerIdentity)) return;
+        SetLock(true);
 
-//         SetHold(false);
-//         SetCollider(true);
-//         SetPhotonTransform(true);
-//     }
+        netIdentity.RemoveClientAuthority();
+        netIdentity.AssignClientAuthority(playerIdentity.connectionToClient);
 
-// }
+        RpcPicked(playerNetId);
+    }
+
+    [Command(requiresAuthority = false)]
+    private void CmdReleased(uint playerNetId, Vector3 position)
+    {
+        if (!isLocked) return;
+
+        SetLock(false);
+
+        netIdentity.RemoveClientAuthority();
+
+        RpcReleased(playerNetId, position);
+    }
+
+    [ClientRpc]
+    private void RpcPicked(uint playerNetId)
+    {
+        if (!NetworkClient.spawned.TryGetValue(playerNetId, out NetworkIdentity playerIdentity)) return;
+        if (!playerIdentity.TryGetComponent(out Player player)) return;
+
+        SetLock(true);
+        SetCollider(false);
+        SetNetworkTransform(false);
+
+        player.hand.Pick(this);
+    }
+
+    [ClientRpc]
+    private void RpcReleased(uint playerNetId, Vector3 position)
+    {
+        if (NetworkClient.spawned.TryGetValue(playerNetId, out NetworkIdentity playerIdentity))
+        {
+            if (playerIdentity.TryGetComponent(out Player source))
+            {
+                source.hand.Drop();
+            }
+        }
+
+        transform.position = position;
+
+        SetLock(false);
+        SetCollider(true);
+        SetNetworkTransform(true);
+    }
+}

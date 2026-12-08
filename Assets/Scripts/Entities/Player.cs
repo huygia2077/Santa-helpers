@@ -11,7 +11,7 @@ public class Player : NetworkBehaviour
     [Header("Nickname")]
     public TMP_Text nicknameText;
     [Header("Handle")]
-    // public PlayerHand hand;
+    public PlayerHand hand;
     [field: SerializeField] public float interactRange {get; private set;}
 
     void Start()
@@ -95,37 +95,38 @@ public class Player : NetworkBehaviour
 
         if(Mouse.current.leftButton.wasPressedThisFrame)
         {
-            // InteractItem();
+            InteractItem();
         }
     }
 
-    // void InteractItem()
-    // {
-    //     if(ObjectDetector.instance == null) return;
+    void InteractItem()
+    {
+        if(ObjectDetector.instance == null) return;
 
-    //     Vector3 mousePos = Calculator.GetMousePos();
+        Vector3 mousePos = Calculator.GetMousePos();
 
-    //     Item item = ObjectDetector.instance.GetObject(this, mousePos);
+        Item item = ObjectDetector.instance.GetObject(this, mousePos);
 
-    //     if(hand.IsFree() && item != null)
-    //     {
-    //         item.Picked(this);
-    //         return;
-    //     }
+        if(hand.IsFree() && item != null)
+        {
+            item.Picked(this);
+            return;
+        }
 
-    //     if(!hand.IsFree())
-    //     {
-    //         if(item!= null)
-    //         {
-    //             item.Touched(this);
-    //         }
-    //         else
-    //         {
-    //             if(!Calculator.IsInsideCircle(transform.position, interactRange, mousePos)) return;
-    //             if(GridManager.instance.HasItemOnTable(mousePos)) return;
+        if(!hand.IsFree())
+        {
+            if(item!= null)
+            {
+                item.Touched(this);
+            }
+            else
+            {
+                if(!Calculator.IsInsideCircle(transform.position, interactRange, mousePos)) return;
+                if(!GridManager.instance.IsOnTable(mousePos)) return;
+                if(GridManager.instance.HasItemOnTable(mousePos)) return;
                 
-    //             hand.holdingObject.Released(this, GridManager.instance.GetTableCenterWorld(mousePos));
-    //         }
-    //     }
-    // }
+                hand.holdingObject.Released(this, GridManager.instance.GetTableCenterWorld(mousePos));
+            }
+        }
+    }
 }
