@@ -1,3 +1,5 @@
+using UnityEngine;
+
 public class Config
 {
 
@@ -8,4 +10,9 @@ public class Config
     public static string settingPackFileName = "setting.dat";
 
 
+    // GAME CONFIG
+    // Bowl
+    public static int maxStirTimes = 10;
+    // Tray 
+    public static Color doughColor = new Color(1,0.5f,0,1);
 }

@@ -17,6 +17,16 @@ public enum ItemName
     DYNAMIC_CIRCLE,
     DYNAMIC_SQUARE,
     DYNAMIC_HUMAN,
+
+    DYNAMIC_FLOUR,
+    DYNAMIC_EGG,
+    DYNAMIC_BUTTER,
+
+    DYNAMIC_TRAY,
+    DYNAMIC_BOWL,
+    DYNAMIC_SPOON,
+
+    DYNAMIC_DOUGH
 }
 
 public enum PKey{
