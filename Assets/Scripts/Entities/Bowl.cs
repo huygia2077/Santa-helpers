@@ -126,6 +126,10 @@ public class Bowl : HoldableItem
     {
         return IsFull() && IsStired();
     }
+    public bool IsHasSomething()
+    {
+        return hasFlour || hasEgg || hasButter;
+    }
 
     public override void Touched(Player source)
     {

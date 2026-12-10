@@ -20,7 +20,7 @@ public class Tray : HoldableItem
     }
     bool IsDough(HoldableItem item)
     {
-        return item.Is(ItemName.DYNAMIC_BOWL) && ((Bowl)item).IsDone() && !hasDough;
+        return item.Is(ItemName.DYNAMIC_BOWL) && item is Bowl && ((Bowl)item).IsDone() && !hasDough;
     }
     bool IsColorable(HoldableItem item)
     {
@@ -43,7 +43,7 @@ public class Tray : HoldableItem
     }
 
 
-    bool Proccessed()
+    public bool Proccessed()
     {
         return color!=Config.doughColor && shape!=null;
     }
@@ -56,6 +56,7 @@ public class Tray : HoldableItem
         {
             // sr.sprite = spriteStates[0];
             cookieSr.color = new Color(1,1,0,0);
+
         }
         else
         {
@@ -68,6 +69,30 @@ public class Tray : HoldableItem
             
             // sr.sprite = spriteStates[1];
         }
+    }
+
+    public bool IsHasSomething()
+    {
+        return hasDough;
+    }
+    public bool IsEmpty()
+    {
+        return !hasDough;
+    }
+
+    [Server]
+    public void ClearTray()
+    {
+        RpcClearTray();
+    }
+
+    [ClientRpc]
+    private void RpcClearTray()
+    {
+        hasDough = false;
+        color = Config.doughColor;
+        shape = null;
+        SetSprite();
     }
 
     public override void Touched(Player source)
