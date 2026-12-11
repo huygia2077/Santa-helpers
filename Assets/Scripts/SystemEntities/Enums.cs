@@ -26,7 +26,10 @@ public enum ItemName
     DYNAMIC_BOWL,
     DYNAMIC_SPOON,
 
-    DYNAMIC_DOUGH
+    DYNAMIC_DOUGH,
+
+    DYNAMIC_SCREW,
+    DYNAMIC_NUT
 }
 
 public enum PKey{
@@ -40,4 +43,18 @@ public enum DoughState
     RAW,
     COOKED,
     OVERCOOKED
+}
+
+public enum ToyName
+{
+    NONE,
+    BIKE,
+    ROBOT,
+    DOLL,
+    CHRISTMAS_TREE,
+    TEDDY_BEAR,
+    BALO,
+
+    GPA6, // GTA 6 but smarter @:*)
+    CLOWN_COSTUME // @:*)
 }

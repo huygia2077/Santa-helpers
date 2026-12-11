@@ -5,7 +5,7 @@ public class HoldableItem : Item
 {
     private Collider2D col2d;
     private NetworkTransformUnreliable ntu;
-    private SpriteRenderer sr;
+    protected SpriteRenderer sr;
 
     [SyncVar(hook = nameof(OnLockChanged))]
     public bool isLocked = false;
