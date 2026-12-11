@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6264624180255254886}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Hand
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -43,7 +43,7 @@ GameObject:
   - component: {fileID: 1472238958021826084}
   - component: {fileID: 7991659810344844667}
   - component: {fileID: 7411657154671690976}
-  m_Layer: 5
+  m_Layer: 7
   m_Name: Canvas
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -147,7 +147,7 @@ GameObject:
   - component: {fileID: 1019599979249275911}
   - component: {fileID: 8430847119145262025}
   - component: {fileID: 1046299527037044038}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Player
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -325,7 +325,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6815078224928076753}
   - component: {fileID: 4250000170099522585}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Body
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -417,7 +417,7 @@ GameObject:
   - component: {fileID: 4216720838332549558}
   - component: {fileID: 3928080905796870085}
   - component: {fileID: 249527268395108187}
-  m_Layer: 5
+  m_Layer: 7
   m_Name: Nickname
   m_TagString: Untagged
   m_Icon: {fileID: 0}

@@ -1,5 +1,5 @@
 using UnityEngine;
-
+using System.Collections.Generic;
 public class Config
 {
 
@@ -18,4 +18,5 @@ public class Config
     // Oven
     public static float cookingCooldown = 10;
     public static float overcookPoint = -5;
+
 }
