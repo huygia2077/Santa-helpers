@@ -1,16 +1,35 @@
 using UnityEngine;
+using Mirror ;
 
 public interface IInteractable
 {
-    public abstract void Touched(Player source);
-    public abstract void Picked(Player source);
-    public abstract void Released(Player source, Vector3 position);
+    void Touched(Player source);
+    void Picked(IHolder holder);
+    void Released(IHolder holder, Vector3 position);
 }
 
-public interface IHand
+public interface IHolder
 {
-    public abstract void Drop();
-    public abstract void Pick(HoldableItem item);
-    public abstract bool IsFree();
-    public abstract HoldableItem holdingObject { get; }
+    HoldableItem holdingObject { get; set; }
+    Transform holdTransform { get; }
+
+    public bool IsFree()
+    {
+        return holdingObject == null;
+    }
+
+    public void Drop()
+    {
+        if (holdingObject == null) return;
+        holdingObject.transform.SetParent(null);
+        holdingObject = null;
+    }
+
+    public void Pick(HoldableItem holdableItem)
+    {
+        if (holdableItem == null) return;
+        holdingObject = holdableItem;
+        holdingObject.transform.SetParent(holdTransform);
+        holdingObject.transform.localPosition = Vector3.zero;
+    }
 }

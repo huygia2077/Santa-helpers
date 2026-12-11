@@ -1,108 +1,127 @@
-using UnityEngine;
 using Mirror;
-using System.Collections.Generic;
+using UnityEngine;
 
-public class Tray : HoldableItem
+public class Tray : HoldableItem, IHolder
 {
-    [Header("Sprite states")]
-    [Tooltip("[0] - Empty Tray, [1] - Filled Tray, [2] - Proccessed Dough")]
-    public List<Sprite> spriteStates = new List<Sprite>();
-    public SpriteRenderer cookieSr;
+    [field: SerializeField] public HoldableItem holdingObject { get; set; }
+    [field: SerializeField] public Transform holdTransform { get; private set; }
 
-    public bool hasDough = false;
-    public Color color;
-    public Sprite shape;
+    public IHolder holder => this;
 
-
-    void Start()
+    bool IsReadyBowl(HoldableItem item)
     {
-        color=Config.doughColor;
+        if (item == null) return false;
+        return item.Is(ItemName.DYNAMIC_BOWL) && item is Bowl bowl && bowl.DoughIsDone();
     }
-    bool IsDough(HoldableItem item)
+
+    bool IsFlavor(HoldableItem item)
     {
-        return item.Is(ItemName.DYNAMIC_BOWL) && item is Bowl && ((Bowl)item).IsDone() && !hasDough;
-    }
-    bool IsColorable(HoldableItem item)
-    {
+        if (item == null) return false;
+
         return (
-            (item.Is(ItemName.DYNAMIC_VANI) ||
-            item.Is(ItemName.DYNAMIC_COFFEE) ||
-            item.Is(ItemName.DYNAMIC_CHOCOLATE))
-            && color==Config.doughColor
-            && hasDough
+            item.Is(ItemName.DYNAMIC_CHOCOLATE) ||
+            item.Is(ItemName.DYNAMIC_VANI) ||
+            item.Is(ItemName.DYNAMIC_COFFEE)
         );
     }
-    bool IsShapable(HoldableItem item)
+
+    bool IsShape(HoldableItem item)
     {
+        if (item == null) return false;
+
         return (
-            (item.Is(ItemName.DYNAMIC_CIRCLE) ||
+            item.Is(ItemName.DYNAMIC_CIRCLE) ||
             item.Is(ItemName.DYNAMIC_SQUARE) ||
-            item.Is(ItemName.DYNAMIC_HUMAN) )
-            && hasDough
+            item.Is(ItemName.DYNAMIC_HUMAN)
         );
     }
 
-
-    public bool Proccessed()
+    public bool HasDough()
     {
-        return color!=Config.doughColor && shape!=null;
+        return holdingObject is Dough;
     }
 
-    void SetSprite()
-    {
-        // if(spriteStates.Count == 0) return;
-
-        if(!hasDough)
-        {
-            // sr.sprite = spriteStates[0];
-            cookieSr.color = new Color(1,1,0,0);
-
-        }
-        else
-        {
-            cookieSr.color = color;
-
-            if(shape!=null)
-            {
-                cookieSr.sprite = shape;
-            }
-            
-            // sr.sprite = spriteStates[1];
-        }
-    }
-
-    public bool IsHasSomething()
-    {
-        return hasDough;
-    }
     public bool IsEmpty()
     {
-        return !hasDough;
+        return holdingObject == null;
+    }
+
+    public bool IsDoughProccessed()
+    {
+        if (!HasDough()) return false;
+
+        Dough dough = (Dough)holdingObject;
+        return dough.IsDoughProccessed() && !dough.IsCooked() && !dough.IsOvercooked();
     }
 
     [Server]
-    public void ClearTray()
+    public bool TransferDoughTo(NetworkIdentity targetHolder, Vector3 targetPosition)
     {
-        RpcClearTray();
+        if (targetHolder == null || !HasDough()) return false;
+
+        Dough dough = (Dough)holdingObject;
+        dough.ReleaseOnServer(this.netIdentity, targetPosition);
+        dough.PickOnServer(targetHolder);
+        return true;
     }
 
-    [ClientRpc]
-    private void RpcClearTray()
+    [Server]
+    void MoveDoughFromBowl(Bowl bowl)
     {
-        hasDough = false;
-        color = Config.doughColor;
-        shape = null;
-        SetSprite();
+        if (bowl == null || !bowl.DoughIsDone()) return;
+
+        Vector3 targetPos = holdTransform != null ? holdTransform.position : transform.position;
+        Dough dough = (Dough)bowl.holdingObject;
+        dough.ReleaseOnServer(bowl.netIdentity, targetPos);
+        dough.PickOnServer(this.netIdentity);
+    }
+
+    [Server]
+    void ApplyFlavor(HoldableItem item)
+    {
+        if (!HasDough()) return;
+
+        Dough dough = (Dough)holdingObject;
+        if (item.Is(ItemName.DYNAMIC_CHOCOLATE))
+        {
+            dough.SetFlavor(ItemName.DYNAMIC_CHOCOLATE);
+        }
+        else if (item.Is(ItemName.DYNAMIC_VANI))
+        {
+            dough.SetFlavor(ItemName.DYNAMIC_VANI);
+        }
+        else if (item.Is(ItemName.DYNAMIC_COFFEE))
+        {
+            dough.SetFlavor(ItemName.DYNAMIC_COFFEE);
+        }
+    }
+
+    [Server]
+    void ApplyShape(HoldableItem item)
+    {
+        if (!HasDough()) return;
+
+        Dough dough = (Dough)holdingObject;
+        if (item.Is(ItemName.DYNAMIC_CIRCLE))
+        {
+            dough.SetShape(ItemName.DYNAMIC_CIRCLE);
+        }
+        else if (item.Is(ItemName.DYNAMIC_SQUARE))
+        {
+            dough.SetShape(ItemName.DYNAMIC_SQUARE);
+        }
+        else if (item.Is(ItemName.DYNAMIC_HUMAN))
+        {
+            dough.SetShape(ItemName.DYNAMIC_HUMAN);
+        }
     }
 
     public override void Touched(Player source)
     {
-
-        if (source == null || source.hand.IsFree()) return;
+        if (source == null || source.hand == null) return;
 
         HoldableItem item = source.hand.holdingObject;
-
-        if (!IsDough(item) && !IsColorable(item) && !IsShapable(item)) return;
+        if (!IsReadyBowl(item) && !IsFlavor(item) && !IsShape(item)) return;
 
         CmdTouched(source);
     }
@@ -110,45 +129,28 @@ public class Tray : HoldableItem
     [Command(requiresAuthority = false)]
     public void CmdTouched(Player source)
     {
-        if(source==null || source.hand.IsFree()) return;
-        HoldableItem holding = source.hand.holdingObject;
-
-        if (IsDough(holding) && holding is Bowl)
-        {
-            Bowl bowl = (Bowl)holding;
-            bowl.ClearBowl();
-            RpcGetDough(holding);
-        }
-        else if (IsColorable(holding))
-        {
-            RpcColoring(holding); 
-        }
-        else if (IsShapable(holding))
-        {
-            RpcShaping(holding);
-        }
-
+        if (source == null || source.hand == null) return;
+        TrayWorking(source);
     }
 
-    [ClientRpc]
-    public void RpcGetDough(HoldableItem item)
+    [Server]
+    public void TrayWorking(Player source)
     {
-        hasDough = true;
-        SetSprite();
-    }
+        HoldableItem item = source.hand.holdingObject;
+        if (item == null) return;
 
-    [ClientRpc]
-    public void RpcColoring(HoldableItem item)
-    {
-        color = item.GetSr().color;
-        SetSprite();
+        if (IsReadyBowl(item))
+        {
+            if (!IsEmpty()) return;
+            MoveDoughFromBowl((Bowl)item);
+        }
+        else if (IsFlavor(item) && HasDough())
+        {
+            ApplyFlavor(item);
+        }
+        else if (IsShape(item) && HasDough())
+        {
+            ApplyShape(item);
+        }
     }
-
-    [ClientRpc]
-    public void RpcShaping(HoldableItem item)
-    {
-        shape = item.GetSr().sprite;
-        SetSprite();
-    }
-
 }

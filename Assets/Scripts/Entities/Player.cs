@@ -2,16 +2,20 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using Mirror;
 using TMPro;
+using System;
 
-public class Player : NetworkBehaviour
+public class Player : NetworkBehaviour, IHolder
 {
     private Rigidbody2D rb;
     [Header("Movement")]
     public float speed = 5f;
     [Header("Nickname")]
     public TMP_Text nicknameText;
-    [Header("Handle")]
-    public PlayerHand hand;
+    [Header("Player Hand")]
+    public HoldableItem holdingObject { get; set; }
+    [field:SerializeField]public Transform holdTransform {get; set;}
+    public IHolder hand => this;
+
     [field: SerializeField] public float interactRange {get; private set;}
 
     void Start()

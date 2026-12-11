@@ -1,17 +1,22 @@
-using UnityEngine;
 using Mirror;
+using UnityEngine;
 
 public class HoldableItem : Item
 {
     private Collider2D col2d;
     private NetworkTransformUnreliable ntu;
     private SpriteRenderer sr;
+
+    [SyncVar(hook = nameof(OnLockChanged))]
     public bool isLocked = false;
 
-    void SetLock(bool value)
-    {
-        isLocked = value;
-    }
+    [SyncVar(hook = nameof(OnHolderChanged))]
+    private NetworkIdentity currentHolder;
+
+    [SyncVar(hook = nameof(OnDropPositionChanged))]
+    private Vector3 dropPosition;
+
+    void SetLock(bool value) => isLocked = value;
 
     void SetCollider(bool value)
     {
@@ -26,91 +31,146 @@ public class HoldableItem : Item
     }
 
     public SpriteRenderer GetSr() => sr;
-    void Awake()
+
+    protected virtual void Awake()
     {
         col2d = GetComponentInChildren<Collider2D>();
         ntu = GetComponent<NetworkTransformUnreliable>();
         sr = GetComponentInChildren<SpriteRenderer>();
     }
 
-    public override void Picked(Player source)
+    public override void OnStartClient()
     {
-        if (isLocked || source == null) return;
-
-        CmdPicked(source);
+        base.OnStartClient();
+        ApplyLockState(isLocked);
+        if (currentHolder != null && currentHolder.TryGetComponent(out IHolder holder))
+        {
+            holder.Pick(this);
+        }
     }
 
-    public override void Released(Player source, Vector3 position)
+    public override void Picked(IHolder holder)
     {
-        if (!isLocked || source == null) return;
+        if (isLocked || holder == null) return;
+        if (holder is NetworkBehaviour nb)
+        {
+            CmdPicked(nb.netIdentity);
+        }
+    }
 
-        CmdReleased(source, position);
+    public override void Released(IHolder holder, Vector3 position)
+    {
+        if (!isLocked || holder == null) return;
+        if (holder is NetworkBehaviour nb)
+        {
+            CmdReleased(nb.netIdentity, position);
+        }
     }
 
     [Command(requiresAuthority = false)]
-    private void CmdPicked(Player player)
+    private void CmdPicked(NetworkIdentity holderIdentity)
     {
-        if (isLocked || player == null) return;
+        PickOnServer(holderIdentity);
+    }
+
+    [Command(requiresAuthority = false)]
+    private void CmdReleased(NetworkIdentity holderIdentity, Vector3 position)
+    {
+        ReleaseOnServer(holderIdentity, position);
+    }
+
+    [Server]
+    public void PickOnServer(NetworkIdentity holderIdentity)
+    {
+        if (isLocked || holderIdentity == null) return;
+
         SetLock(true);
 
         netIdentity.RemoveClientAuthority();
-        netIdentity.AssignClientAuthority(player.connectionToClient);
+        if (holderIdentity.connectionToClient != null)
+        {
+            netIdentity.AssignClientAuthority(holderIdentity.connectionToClient);
+        }
 
-        RpcPicked(player);
+        currentHolder = holderIdentity;
+        if (holderIdentity.TryGetComponent(out IHolder holder))
+        {
+            holder.Pick(this);
+        }
     }
 
-    [Command(requiresAuthority = false)]
-    private void CmdReleased(Player player, Vector3 position)
+    [Server]
+    public void ReleaseOnServer(NetworkIdentity holderIdentity, Vector3 position)
+    {
+        if (!isLocked) return;
+
+        SetLock(false);
+        netIdentity.RemoveClientAuthority();
+
+        dropPosition = position;
+        transform.position = position;
+
+        if (currentHolder != null && currentHolder.TryGetComponent(out IHolder holder))
+        {
+            holder.Drop();
+        }
+        else if (holderIdentity != null && holderIdentity.TryGetComponent(out IHolder fallbackHolder))
+        {
+            fallbackHolder.Drop();
+        }
+
+        currentHolder = null;
+    }
+
+    [Server]
+    public void ConsumeOnServer(NetworkIdentity holderIdentity)
     {
         if (!isLocked) return;
 
         SetLock(false);
 
-        netIdentity.RemoveClientAuthority();
-
-        RpcReleased(player, position);
-    }
-
-    [ClientRpc]
-    private void RpcPicked(Player player)
-    {
-        if (player == null) return;
-
-        SetLock(true);
-        SetCollider(false);
-        SetNetworkTransform(false);
-
-        player.hand.Pick(this);
-    }
-
-    [ClientRpc]
-    private void RpcReleased(Player player, Vector3 position)
-    {
-        if (player != null)
+        if (currentHolder != null && currentHolder.TryGetComponent(out IHolder holder))
         {
-            player.hand.Drop();
+            holder.Drop();
+        }
+        else if (holderIdentity != null && holderIdentity.TryGetComponent(out IHolder fallbackHolder))
+        {
+            fallbackHolder.Drop();
         }
 
-        transform.position = position;
-
-        SetLock(false);
-        SetCollider(true);
-        SetNetworkTransform(true);
+        currentHolder = null;
     }
 
-    [Server]
-    public void PickOnServer(Player player)
-    {
-        if (isLocked || player == null) return;
-        SetLock(true);
-        RpcPicked(player);
-    }
-    [Server]
-    public void ReleaseOnServer(Player player, Vector3 position)
-    {
-        if (!isLocked || player==null) return;
-        SetLock(false);
-        RpcReleased(player, position);
 
+    private void OnLockChanged(bool oldValue, bool newValue)
+    {
+        ApplyLockState(newValue);
+    }
+
+    private void OnHolderChanged(NetworkIdentity oldHolder, NetworkIdentity newHolder)
+    {
+        if (oldHolder != null && oldHolder.TryGetComponent(out IHolder prevHolder))
+        {
+            prevHolder.Drop();
+        }
+
+        if (newHolder != null && newHolder.TryGetComponent(out IHolder nextHolder))
+        {
+            nextHolder.Pick(this);
+        }
+    }
+
+    private void OnDropPositionChanged(Vector3 oldPos, Vector3 newPos)
+    {
+        if (!isLocked)
+        {
+            transform.position = newPos;
+        }
+    }
+
+    private void ApplyLockState(bool locked)
+    {
+        SetCollider(!locked);
+        SetNetworkTransform(!locked);
     }
 }

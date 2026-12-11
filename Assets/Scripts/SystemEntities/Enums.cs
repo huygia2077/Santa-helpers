@@ -34,3 +34,10 @@ public enum PKey{
     MUSIC_VOLUMN,
     SFX_VOLUMN
 }
+
+public enum DoughState
+{
+    RAW,
+    COOKED,
+    OVERCOOKED
+}

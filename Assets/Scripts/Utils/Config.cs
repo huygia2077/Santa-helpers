@@ -17,4 +17,5 @@ public class Config
     public static Color doughColor = new Color(1,0.5f,0,1);
     // Oven
     public static float cookingCooldown = 10;
+    public static float overcookPoint = -5;
 }

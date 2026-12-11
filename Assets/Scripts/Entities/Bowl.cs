@@ -1,143 +1,62 @@
-using UnityEngine;
 using Mirror;
-using System.Collections.Generic;
+using UnityEngine;
 
-public class Bowl : HoldableItem
+public class Bowl : HoldableItem, IHolder
 {
-    [Header("Sprite states")]
-    [Tooltip("[0] - Empty Bowl, [1] - Filled Bowl, [2] Dough")]
-    public List<Sprite> spriteStates = new List<Sprite>();
+    public HoldableItem dough;
+    [field: SerializeField] public HoldableItem holdingObject { get; set; }
+    [field: SerializeField] public Transform holdTransform { get; private set; }
 
-    [field:SerializeField]private SpriteRenderer doughSr;
+    public IHolder holder => this;
 
-    private int stirTimes = Config.maxStirTimes;
-    private bool hasFlour;
-    private bool hasEgg;
-    private bool hasButter;
-
-
-    [Server]
-    public void ClearBowl()
-    {
-        RpcClearBowl();
-    }
-
-    [ClientRpc]
-    private void RpcClearBowl()
-    {
-        stirTimes = Config.maxStirTimes;
-        hasFlour = false;
-        hasEgg = false;
-        hasButter = false;
-        SetSprite();
-    }
-
-    void SetSprite()
-    {
-        if (doughSr == null) return;
-
-        // 1. Khi tô chưa có gì -> Ẩn phần bột đi (Alpha = 0)
-        if (!hasFlour && !hasEgg && !hasButter)
-        {
-            doughSr.color = new Color(1, 1, 1, 0);
-            return;
-        }
-
-        // 2. Tính màu pha trộn từ các nguyên liệu đã bỏ vào
-        Color mixedColor = Color.black;
-        int count = 0;
-
-        if (hasFlour)
-        {
-            mixedColor += Color.white; // Bột màu trắng
-            count++;
-        }
-        if (hasEgg)
-        {
-            mixedColor += new Color(1f, 0.5f, 0f, 1f); // Trứng màu cam
-            count++;
-        }
-        if (hasButter)
-        {
-            mixedColor += Color.yellow; // Bơ màu vàng
-            count++;
-        }
-
-        // Lấy trung bình cộng để ra màu pha trộn chuẩn và giữ Alpha = 1
-        mixedColor /= count;
-        mixedColor.a = 1f;
-
-        // 3. Nếu đã đủ 3 món -> Chuyển màu dần từ mixedColor sang Config.doughColor theo tiến độ khuấy
-        if (IsFull())
-        {
-            // Tính tỷ lệ tiến độ từ 0.0 (chưa khuấy) -> 1.0 (khuấy xong)
-            float progress = 1f - ((float)stirTimes / Config.maxStirTimes);
-            doughSr.color = Color.Lerp(mixedColor, Config.doughColor, Mathf.Clamp01(progress));
-        }
-        else
-        {
-            // Chưa đủ 3 món -> Hiển thị màu pha trộn của các nguyên liệu hiện có
-            doughSr.color = mixedColor;
-        }
-    }
-
-    void SetItem(HoldableItem item, Player source)
-    {
-        if (item.Is(ItemName.DYNAMIC_FLOUR))
-        {
-            hasFlour = true;
-            item.gameObject.SetActive(false);
-        }
-        else if (item.Is(ItemName.DYNAMIC_EGG))
-        {
-            hasEgg = true;
-            item.gameObject.SetActive(false);
-        }
-        else if (item.Is(ItemName.DYNAMIC_BUTTER))
-        {   
-            hasButter = true;
-            item.gameObject.SetActive(false);
-        }
-        
-    }
-    private bool IsStired() => stirTimes <= 0;
-    private bool IsIngredient(HoldableItem item)
+    bool IsIngredient(HoldableItem item)
     {
         if (item == null) return false;
 
-        if (item.Is(ItemName.DYNAMIC_FLOUR)) return !hasFlour;
-        if (item.Is(ItemName.DYNAMIC_EGG)) return !hasEgg;
-        if (item.Is(ItemName.DYNAMIC_BUTTER)) return !hasButter;
-
-        return false;
-    }
-    private bool IsFull()
-    {
-        return hasFlour && hasEgg && hasButter;
-    }
-    private bool IsSpoon(HoldableItem item)
-    {
-        if (item==null) return false;
-
-        return item.Is(ItemName.DYNAMIC_SPOON) && IsFull() && stirTimes > 0;
+        return (
+            item.Is(ItemName.DYNAMIC_FLOUR) ||
+            item.Is(ItemName.DYNAMIC_EGG) ||
+            item.Is(ItemName.DYNAMIC_BUTTER)
+        );
     }
 
-    public bool IsDone()
+    bool IsSpoon(HoldableItem item)
     {
-        return IsFull() && IsStired();
+        return item != null && item.Is(ItemName.DYNAMIC_SPOON);
     }
-    public bool IsHasSomething()
+
+    public bool HasDough()
     {
-        return hasFlour || hasEgg || hasButter;
+        return holdingObject is Dough;
+    }
+
+    public bool DoughIsFull()
+    {
+        return HasDough() && ((Dough)holdingObject).IsFull();
+    }
+
+    public bool DoughIsNeed(HoldableItem item)
+    {
+        return HasDough() && ((Dough)holdingObject).IsNeed(item);
+    }
+
+    public bool DoughIsDone()
+    {
+        return HasDough() && ((Dough)holdingObject).IsDone();
+    }
+
+    [Server]
+    void AddIngredient(HoldableItem item)
+    {
+        if (!HasDough()) return;
+        ((Dough)holdingObject).AddIngredient(item);
     }
 
     public override void Touched(Player source)
     {
-
-        if (source == null || source.hand.IsFree()) return;
+        if (source == null || source.hand == null) return;
 
         HoldableItem item = source.hand.holdingObject;
-
         if (!IsIngredient(item) && !IsSpoon(item)) return;
 
         CmdTouched(source);
@@ -146,33 +65,46 @@ public class Bowl : HoldableItem
     [Command(requiresAuthority = false)]
     public void CmdTouched(Player source)
     {
-        if(source==null || source.hand.IsFree()) return;
-        HoldableItem holding = source.hand.holdingObject;
-
-        if (IsIngredient(holding))
-        {
-            holding.ReleaseOnServer(source, transform.position);
-            RpcTouched(source, holding);
-        }
-        else if (IsSpoon(holding))
-        {
-            RpcStirring();
-        }
-
+        if (source == null || source.hand == null) return;
+        BowlWorking(source);
     }
 
-    [ClientRpc]
-    public void RpcTouched(Player source, HoldableItem item)
+    [Server]
+    public void BowlWorking(Player source)
     {
-        SetItem(item, source);
-        SetSprite();
+        HoldableItem item = source.hand.holdingObject;
+        if (item == null) return;
+
+        if (IsIngredient(item))
+        {
+            if (holdingObject == null)
+            {
+                CreateDough();
+                if (HasDough())
+                {
+                    AddIngredient(item);
+                    item.ConsumeOnServer(source.netIdentity);
+                    NetworkServer.Destroy(item.gameObject);
+                }
+            }
+            else if (DoughIsNeed(item))
+            {
+                AddIngredient(item);
+                item.ConsumeOnServer(source.netIdentity);
+                NetworkServer.Destroy(item.gameObject);
+            }
+        }
+        else if (IsSpoon(item) && DoughIsFull())
+        {
+            ((Dough)holdingObject).Stirring();
+        }
     }
 
-    [ClientRpc]
-    public void RpcStirring()
+    [Server]
+    public void CreateDough()
     {
-        stirTimes --;
-        SetSprite();
+        HoldableItem newDough = Instantiate(dough, holdTransform.position, Quaternion.identity);
+        NetworkServer.Spawn(newDough.gameObject);
+        newDough.PickOnServer(this.netIdentity);
     }
-
 }

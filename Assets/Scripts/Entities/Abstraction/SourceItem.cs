@@ -5,23 +5,33 @@ public class SourceItem : Item
 {
     [SerializeField] private HoldableItem givingItem;
 
-    public override void Picked(Player source)
+    public override void Picked(IHolder holder)
     {
-        if (source == null || !source.hand.IsFree()) return;
+        if (holder == null || !holder.IsFree()) return;
 
-        CmdPicked(source);
+        if (holder is NetworkBehaviour nb)
+        {
+            CmdPicked(nb.netIdentity);
+        }
     }
     
     [Command(requiresAuthority = false)]
-    private void CmdPicked(Player player)
+    private void CmdPicked(NetworkIdentity holderIdentity)
     {
-        if (givingItem == null || player == null) return;
-        if (!player.hand.IsFree()) return;
+        if (givingItem == null || holderIdentity == null) return;
+        if (!holderIdentity.TryGetComponent(out IHolder holder) || !holder.IsFree()) return;
 
-        HoldableItem spawnedItem = Instantiate(givingItem, player.transform.position, Quaternion.identity);
+        HoldableItem spawnedItem = Instantiate(givingItem, holderIdentity.transform.position, Quaternion.identity);
 
-        NetworkServer.Spawn(spawnedItem.gameObject, player.connectionToClient);
+        if (holderIdentity.connectionToClient != null)
+        {
+            NetworkServer.Spawn(spawnedItem.gameObject, holderIdentity.connectionToClient);
+        }
+        else
+        {
+            NetworkServer.Spawn(spawnedItem.gameObject);
+        }
 
-        spawnedItem.PickOnServer(player);
+        spawnedItem.PickOnServer(holderIdentity);
     }
 }
