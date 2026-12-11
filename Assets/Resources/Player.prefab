@@ -9,7 +9,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6264624180255254886}
-  - component: {fileID: 3592844901217552616}
   m_Layer: 0
   m_Name: Hand
   m_TagString: Untagged
@@ -32,18 +31,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 9025214352098288404}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &3592844901217552616
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1055483930548507848}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ea3283fa012aa204fa903ff9e545f70c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerHand
 --- !u!1 &6017993455504186282
 GameObject:
   m_ObjectHideFlags: 0
@@ -324,10 +311,10 @@ MonoBehaviour:
   syncDirection: 0
   syncMode: 0
   syncInterval: 0
-  speed: 5
+  speed: 10
   nicknameText: {fileID: 249527268395108187}
-  hand: {fileID: 3592844901217552616}
-  <interactRange>k__BackingField: 2
+  <holdTransform>k__BackingField: {fileID: 6264624180255254886}
+  <interactRange>k__BackingField: 2.5
 --- !u!1 &7187199683726332308
 GameObject:
   m_ObjectHideFlags: 0
