@@ -161,7 +161,7 @@ MonoBehaviour:
   isLocked: 0
   chocolateColor: {r: 0.36, g: 0.2, b: 0.12, a: 1}
   vaniColor: {r: 0.98, g: 0.93, b: 0.78, a: 1}
-  coffeeColor: {r: 0.14716971, g: 0.14716971, b: 0.14716971, a: 1}
+  coffeeColor: {r: 0.3735848, g: 0.20382306, b: 0, a: 1}
   circleSprite: {fileID: -2413806693520163455, guid: 30d11b67fccf55f43a78f60d033cbfef, type: 3}
   squareSprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
   humanSprite: {fileID: 7482667652216324306, guid: 5dd55fa44066c0e4abe93ff3211e157b, type: 3}

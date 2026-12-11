@@ -1,71 +1,75 @@
-using UnityEngine;
 using Mirror;
 
 public class TrashBin : Item
 {
-    
-    // bool IsIngredient(HoldableItem item)
-    // {
-    //     return (
+    bool IsProtected(HoldableItem item)
+    {
+        if (item == null) return true;
 
-    //         item.Is(ItemName.DYNAMIC_FLOUR) ||
-    //         item.Is(ItemName.DYNAMIC_BUTTER) ||
-    //         item.Is(ItemName.DYNAMIC_EGG)
+        return (
+            item.Is(ItemName.DYNAMIC_BOWL) ||
+            item.Is(ItemName.DYNAMIC_TRAY) ||
+            item.Is(ItemName.DYNAMIC_SPOON) ||
+            item.Is(ItemName.DYNAMIC_CHOCOLATE) ||
+            item.Is(ItemName.DYNAMIC_VANI) ||
+            item.Is(ItemName.DYNAMIC_COFFEE) ||
+            item.Is(ItemName.DYNAMIC_CIRCLE) ||
+            item.Is(ItemName.DYNAMIC_SQUARE) ||
+            item.Is(ItemName.DYNAMIC_HUMAN)
+        );
+    }
 
-    //     );
-    // }
-    // bool IsDough(HoldableItem item)
-    // {
-    //     return (
+    bool CanTrashHolder(HoldableItem item)
+    {
+        return item is IHolder holder && holder.holdingObject != null;
+    }
 
-    //         item.Is(ItemName.DYNAMIC_BOWL) && item is Bowl && ((Bowl)item).IsHasSomething()
-            
-    //     );
-    // }
+    bool CanTrashHeldItem(HoldableItem item)
+    {
+        if (item == null || item is IHolder) return false;
+        return !IsProtected(item);
+    }
 
-    // bool IsProccessedDough(HoldableItem item)
-    // {
-    //     return (
+    public override void Touched(Player source)
+    {
+        if (source == null || source.hand == null) return;
 
-    //         item.Is(ItemName.DYNAMIC_TRAY) && item is Tray && ((Tray)item).IsHasSomething()
+        HoldableItem item = source.hand.holdingObject;
+        if (!CanTrashHolder(item) && !CanTrashHeldItem(item)) return;
 
-    //     );
-    // }
+        CmdTouched(source);
+    }
 
-    // public override void Touched(Player source)
-    // {
-    //     if (source==null || source.hand.IsFree()) return;
+    [Command(requiresAuthority = false)]
+    public void CmdTouched(Player source)
+    {
+        if (source == null || source.hand == null) return;
+        TrashWorking(source);
+    }
 
-    //     HoldableItem item = source.hand.holdingObject;
+    [Server]
+    void TrashWorking(Player source)
+    {
+        HoldableItem item = source.hand.holdingObject;
+        if (item == null) return;
 
-    //     if(!IsIngredient(item) && !IsDough(item) && !IsProccessedDough(item)) return;
+        if (item is IHolder holder)
+        {
+            if (holder.holdingObject == null || !(item is NetworkBehaviour nb)) return;
+            ConsumeAndDestroy(holder.holdingObject, nb.netIdentity);
+        }
+        else if (CanTrashHeldItem(item))
+        {
+            ConsumeAndDestroy(item, source.netIdentity);
+        }
+    }
 
-    //     CmdTouched(source);
-    // }
+    [Server]
+    void ConsumeAndDestroy(HoldableItem target, NetworkIdentity holderIdentity)
+    {
+        if (target == null || holderIdentity == null) return;
 
-    // [Command(requiresAuthority = false)]
-    // public void CmdTouched(Player source)
-    // {
-    //     if (source==null || source.hand.IsFree()) return;
-
-    //     HoldableItem item = source.hand.holdingObject;
-
-    //     if (IsIngredient(item))
-    //     {
-    //         item.ReleaseOnServer(source, transform.position);
-    //         NetworkServer.Destroy(item.gameObject);
-    //     }
-    //     else if(IsDough(item))
-    //     {
-    //         Bowl bowl = (Bowl)item;
-    //         bowl.ClearBowl();
-    //     }
-    //     else if(IsProccessedDough(item))
-    //     {
-    //         Tray tray = (Tray)item;
-    //         tray.ClearTray();
-    //     }
-
-    // }
-
+        target.ConsumeOnServer(holderIdentity);
+        NetworkServer.Destroy(target.gameObject);
+    }
 }
