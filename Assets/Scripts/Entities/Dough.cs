@@ -165,6 +165,16 @@ public class Dough : HoldableItem
         SetSprite();
     }
 
+    public override void Touched(Player source)
+    {
+        if (source != null && source.hand != null && source.hand.holdingObject is IStorager storager)
+        {
+            storager.RequestCollect(source, this);
+            return;
+        }
+    }
+
+
     [Server]
     public void ClearIngredient()
     {

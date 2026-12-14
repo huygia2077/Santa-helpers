@@ -32,6 +32,10 @@ public enum ItemName
     DYNAMIC_NUT,
 
     STATIC_LEVER,
+
+    DYNAMIC_GIFTBOX,
+    STATIC_GIFTBOX,
+    STATIC_PACKER
 }
 
 public enum PKey{
@@ -60,3 +64,5 @@ public enum ToyName
     GPA6, // GTA 6 but smarter @:*)
     CLOWN_COSTUME // @:*)
 }
+
+public enum GBState { FREE, PACKAGED }

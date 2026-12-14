@@ -1,5 +1,6 @@
 using UnityEngine;
 using Mirror ;
+using System.Collections.Generic;
 
 public interface IInteractable
 {
@@ -32,4 +33,14 @@ public interface IHolder
         holdingObject.transform.SetParent(holdTransform);
         holdingObject.transform.localPosition = Vector3.zero;
     }
+}
+
+public interface IStorager
+{
+    bool IsStorageEmpty();
+    int GetStoredCount();
+    List<HoldableItem> GetStoredItems();
+    bool CanCollectFrom(HoldableItem target);
+    void RequestCollect(Player source, HoldableItem target);
+    void RequestPop(IHolder holder, Vector3 dropPosition);
 }
