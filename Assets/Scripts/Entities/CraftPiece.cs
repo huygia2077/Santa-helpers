@@ -1,3 +1,4 @@
+using System.Collections;
 using Mirror;
 using UnityEngine;
 
@@ -6,16 +7,71 @@ public class CraftPiece : HoldableItem
     [SyncVar(hook = nameof(OnCraftCodeChanged))]
     public string craftCode;
 
+    [SyncVar(hook = nameof(OnSettledChanged))]
+    private bool settled = false;
+
+    [Header("Physics Settle")]
+    [SerializeField] private float stopSpeedThreshold = 0.05f;
+    [SerializeField] private float maxSlideTime = 1.5f;
+
     public override void OnStartServer()
     {
         base.OnStartServer();
-        craftCode = (this.itemName == ItemName.DYNAMIC_SCREW) ? "s" : "n";
+        craftCode = GetPieceChar();
+
+        if (rb != null)
+        {
+            rb.bodyType = RigidbodyType2D.Dynamic;
+            rb.gravityScale = 0f;
+            rb.freezeRotation = true;
+            StartCoroutine(SettleRoutine());
+        }
     }
 
     public override void OnStartClient()
     {
         base.OnStartClient();
+        ApplySettledState(settled);
         SetSprite();
+    }
+
+    [Server]
+    private IEnumerator SettleRoutine()
+    {
+        yield return new WaitForFixedUpdate();
+
+        float elapsed = 0f;
+        while (!settled && !isLocked && elapsed < maxSlideTime)
+        {
+            if (rb == null || rb.linearVelocity.sqrMagnitude <= stopSpeedThreshold * stopSpeedThreshold)
+            {
+                break;
+            }
+
+            elapsed += Time.fixedDeltaTime;
+            yield return new WaitForFixedUpdate();
+        }
+
+        settled = true;
+        ApplySettledState(true);
+    }
+
+    private void OnSettledChanged(bool oldValue, bool newValue)
+    {
+        ApplySettledState(newValue);
+    }
+
+    private void ApplySettledState(bool value)
+    {
+        isSettled = value;
+        if (!value || rb == null) return;
+
+        if (rb.bodyType == RigidbodyType2D.Dynamic)
+        {
+            rb.linearVelocity = Vector2.zero;
+        }
+        rb.bodyType = RigidbodyType2D.Kinematic;
+        ApplyLockState(isLocked);
     }
 
     void SetSprite()

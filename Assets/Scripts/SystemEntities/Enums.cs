@@ -29,7 +29,9 @@ public enum ItemName
     DYNAMIC_DOUGH,
 
     DYNAMIC_SCREW,
-    DYNAMIC_NUT
+    DYNAMIC_NUT,
+
+    STATIC_LEVER,
 }
 
 public enum PKey{

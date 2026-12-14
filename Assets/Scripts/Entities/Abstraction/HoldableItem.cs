@@ -6,6 +6,8 @@ public class HoldableItem : Item
     private Collider2D col2d;
     private NetworkTransformUnreliable ntu;
     protected SpriteRenderer sr;
+    protected Rigidbody2D rb;
+    protected bool isSettled = false;
 
     [SyncVar(hook = nameof(OnLockChanged))]
     public bool isLocked = false;
@@ -37,6 +39,7 @@ public class HoldableItem : Item
         col2d = GetComponentInChildren<Collider2D>();
         ntu = GetComponent<NetworkTransformUnreliable>();
         sr = GetComponentInChildren<SpriteRenderer>();
+        rb = GetComponent<Rigidbody2D>();
     }
 
     public override void OnStartClient()
@@ -141,7 +144,6 @@ public class HoldableItem : Item
         currentHolder = null;
     }
 
-
     private void OnLockChanged(bool oldValue, bool newValue)
     {
         ApplyLockState(newValue);
@@ -168,9 +170,17 @@ public class HoldableItem : Item
         }
     }
 
-    private void ApplyLockState(bool locked)
+    protected void ApplyLockState(bool locked)
     {
         SetCollider(!locked);
-        SetNetworkTransform(!locked);
+        SetNetworkTransform(!locked && !isSettled);
+        if (rb != null)
+        {
+            rb.simulated = !locked;
+            if (locked && rb.bodyType == RigidbodyType2D.Dynamic)
+            {
+                rb.linearVelocity = Vector2.zero;
+            }
+        }
     }
 }
