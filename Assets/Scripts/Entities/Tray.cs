@@ -103,7 +103,7 @@ public class Tray : HoldableItem, IHolder
 
         Dough dough = (Dough)holdingObject;
         if (item.Is(ItemName.DYNAMIC_CIRCLE))
-        {
+        { 
             dough.SetShape(ItemName.DYNAMIC_CIRCLE);
         }
         else if (item.Is(ItemName.DYNAMIC_SQUARE))
@@ -119,6 +119,15 @@ public class Tray : HoldableItem, IHolder
     public override void Touched(Player source)
     {
         if (source == null || source.hand == null) return;
+
+        // Đặt ở đầu hàm Touched(Player source) trong cả Tray.cs và CraftPiece.cs:
+        if (source != null && source.hand != null && source.hand.holdingObject is IStorager storager)
+        {
+            storager.RequestCollect(source, this);
+            return;
+        }
+
+
 
         HoldableItem item = source.hand.holdingObject;
         if (!IsReadyBowl(item) && !IsFlavor(item) && !IsShape(item)) return;

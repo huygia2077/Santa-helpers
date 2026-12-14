@@ -15,7 +15,9 @@ public class TrashBin : Item
             item.Is(ItemName.DYNAMIC_COFFEE) ||
             item.Is(ItemName.DYNAMIC_CIRCLE) ||
             item.Is(ItemName.DYNAMIC_SQUARE) ||
-            item.Is(ItemName.DYNAMIC_HUMAN)
+            item.Is(ItemName.DYNAMIC_HUMAN) ||
+            (item is CraftPiece) ||
+            (item is GiftBox giftbox && !giftbox.IsStorageEmpty())
         );
     }
 
