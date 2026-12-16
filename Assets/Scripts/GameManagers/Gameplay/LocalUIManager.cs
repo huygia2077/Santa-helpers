@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
-
+using TMPro;
+using UnityEngine.UI;
 public class LocalUIManager : MonoBehaviour
 {
     public static LocalUIManager instance { get; private set; }
@@ -13,6 +14,23 @@ public class LocalUIManager : MonoBehaviour
 
     [Header("Statistic UI")]
     public GameplayStatistic statisticUI;
+
+    [Header("Timer UI")]
+    [SerializeField] private TextMeshProUGUI timerText;
+    [SerializeField] private Image filledTimerText;
+
+    public void UpdateTimer(string timerFormatted, float ratio)
+    {
+        if (timerText != null)
+        {
+            timerText.text = timerFormatted;
+        }
+
+        if(ratio > 0)
+        {
+            filledTimerText.fillAmount = ratio;
+        }
+    }
 
     public void ShowStatistic(int correctCount, int wrongCount)
     {

@@ -41,7 +41,7 @@ public class LetterManager : NetworkBehaviour
 
     #region 2. Điều phối tạo thư & Đẩy sang Dropper (Hàm lắp ghép)
 
-     [Server]
+    [Server]
     public void GenerateLetters()
     {
         if (templates == null || templates.Count == 0) return;
@@ -63,6 +63,8 @@ public class LetterManager : NetworkBehaviour
                 OnlineUIManager.instance.AddLetterUI(ExtractUIText(letterData));
             }
         }
+
+        lettersPerBatch += (lettersPerBatch < Config.maxLettersPerBatchPerPlayer*NetworkServer.connections.Count) ? 1 : 0;
 
         PushRequiredToysToDropper();
     }
@@ -176,8 +178,8 @@ public class LetterManager : NetworkBehaviour
 
     private string FormatCookieDisplay(ItemName flavor, ItemName shape, int amount)
     {
-        string shapeStr = Fomatter.FromEnumToString(shape.ToString().Replace("DYNAMIC_", ""));
-        string flavorStr = Fomatter.FromEnumToString(flavor.ToString().Replace("DYNAMIC_", ""));
+        string shapeStr = Formatter.FromEnumToString(shape.ToString().Replace("DYNAMIC_", ""));
+        string flavorStr = Formatter.FromEnumToString(flavor.ToString().Replace("DYNAMIC_", ""));
         string label = $"{shapeStr} {flavorStr} cookie";
 
         return amount == 1 ? $"{GetArticle(label)} {label}" : $"{amount} {label}s";

@@ -21,8 +21,11 @@ public class Config
 
     // Letters
     public static int maxCookiePerRQM = 3;
+    public static int maxLettersPerBatchPerPlayer = 3;
 
-
+    // Timer
+    public static float timePerLetter = 30;
+    public static float timePerLetterReducingPerPlayer = 5;
 
     // Statistic
     public static int maxPoint = 1000;
