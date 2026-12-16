@@ -19,4 +19,12 @@ public class Config
     public static float cookingCooldown = 10;
     public static float overcookPoint = -5;
 
+    // Letters
+    public static int maxCookiePerRQM = 3;
+
+
+
+    // Statistic
+    public static int maxPoint = 1000;
+
 }

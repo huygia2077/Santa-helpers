@@ -29,6 +29,9 @@ public class Dough : HoldableItem
     [SerializeField] private Sprite squareSprite;
     [SerializeField] private Sprite humanSprite;
 
+    public ItemName GetFlavor() => flavor;
+    public ItemName GetShape() => shape;
+
     public override void OnStartClient()
     {
         base.OnStartClient();
@@ -83,9 +86,9 @@ public class Dough : HoldableItem
     {
         switch (itemName)
         {
-            case ItemName.DYNAMIC_CIRCLE: return circleSprite;
+            case ItemName.DYNAMIC_ROUND: return circleSprite;
             case ItemName.DYNAMIC_SQUARE: return squareSprite;
-            case ItemName.DYNAMIC_HUMAN: return humanSprite;
+            case ItemName.DYNAMIC_HUMAN__SHAPED: return humanSprite;
             default: return null;
         }
     }
@@ -234,9 +237,9 @@ public class Dough : HoldableItem
     {
         if (!IsEditable()) return;
 
-        if (newShape != ItemName.DYNAMIC_CIRCLE &&
+        if (newShape != ItemName.DYNAMIC_ROUND &&
             newShape != ItemName.DYNAMIC_SQUARE &&
-            newShape != ItemName.DYNAMIC_HUMAN)
+            newShape != ItemName.DYNAMIC_HUMAN__SHAPED)
         {
             return;
         }

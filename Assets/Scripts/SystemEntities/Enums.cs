@@ -14,9 +14,9 @@ public enum ItemName
     DYNAMIC_VANI,
     DYNAMIC_COFFEE,
 
-    DYNAMIC_CIRCLE,
+    DYNAMIC_ROUND,
     DYNAMIC_SQUARE,
-    DYNAMIC_HUMAN,
+    DYNAMIC_HUMAN__SHAPED,
 
     DYNAMIC_FLOUR,
     DYNAMIC_EGG,
@@ -35,7 +35,8 @@ public enum ItemName
 
     DYNAMIC_GIFTBOX,
     STATIC_GIFTBOX,
-    STATIC_PACKER
+    STATIC_PACKER,
+    STATIC_LETTER_PILE
 }
 
 public enum PKey{
@@ -51,18 +52,29 @@ public enum DoughState
     OVERCOOKED
 }
 
+
 public enum ToyName
 {
     NONE,
-    BIKE,
-    ROBOT,
-    DOLL,
-    CHRISTMAS_TREE,
-    TEDDY_BEAR,
-    BALO,
+    // ==================== LEVEL 2 ====================
+    ROBOT,              // SN - S-Tree
+    TRAIN,              // SS - S-Tree
 
-    GPA6, // GTA 6 but smarter @:*)
-    CLOWN_COSTUME // @:*)
+    DOLL,               // NS - N-Tree
+    KITE,               // NN - N-Tree
+
+    // ==================== LEVEL 3 - S-TREE ====================
+    BIKE,               // SSS
+    CHRISTMAS_TREE,     // SSN
+    GPA6,                // SNS
+    TEDDY_BEAR,          // SNN
+
+    // ==================== LEVEL 3 - N-TREE ====================
+    BACKPACK,                // NSS
+    CLOWN_COSTUME,       // NSN
+    TOY_CAR,             // NNS
+    TOY_SWORD,           // NNN
 }
+
 
 public enum GBState { FREE, PACKAGED }
