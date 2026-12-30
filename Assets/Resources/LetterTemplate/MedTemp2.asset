@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23585d889f0d23a4dbc379e154f9cdb5, type: 3}
+  m_Name: MedTemp2
+  m_EditorClassIdentifier: Assembly-CSharp::LetterTemplate
+  templateText: 'Dear Santa,
+
+
+    It would be wonderful if I could have {toy0} and
+    {cookie0} for Christmas this year!
+
+
+    Thank you, Santa!'
+  toySlotCount: 1
+  cookieSlotCount: 1

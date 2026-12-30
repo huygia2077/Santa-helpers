@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23585d889f0d23a4dbc379e154f9cdb5, type: 3}
+  m_Name: EzTemp8
+  m_EditorClassIdentifier: Assembly-CSharp::LetterTemplate
+  templateText: 'Dear Santa,
+
+
+    Nobody ever takes my Christmas wishes seriously.
+    They say I''m asking for too much, but all I want is {toy0}. Is that really too
+    much to ask? I promise I''ll be happy... probably happier than anyone has ever
+    been.
+
+
+    Please don''t let me down, Santa. You''re my last hope.'
+  toySlotCount: 1
+  cookieSlotCount: 0

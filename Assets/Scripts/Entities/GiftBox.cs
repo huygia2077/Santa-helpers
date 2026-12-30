@@ -115,7 +115,7 @@ public class GiftBox : HoldableItem, IStorager
     {
         if (!isLocked || holder == null) return;
 
-        if (IsStorageEmpty())
+        if (IsStorageEmpty() || IsPackaged())
         {
             base.Released(holder, position);
             return;

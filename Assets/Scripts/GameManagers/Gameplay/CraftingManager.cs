@@ -1,22 +1,34 @@
 using UnityEngine;
 using System.Collections.Generic;
-using Unity.VisualScripting;
 
 public class CraftingManager : MonoBehaviour
 {
     public static CraftingManager instance { get; private set; }
+    
+    public List<ToyObject> craftGuide = new List<ToyObject>();
+
     void Awake()
     {
         instance = this;
+        LoadToyObjects();
     }
 
-    public List<ToyObject> craftGuide = new List<ToyObject>();
+    private void LoadToyObjects()
+    {
+        craftGuide.Clear();
+
+        ToyObject[] level2Toys = Resources.LoadAll<ToyObject>("ToyObject/Level 2");
+        ToyObject[] level3Toys = Resources.LoadAll<ToyObject>("ToyObject/Level 3");
+
+        craftGuide.AddRange(level2Toys);
+        craftGuide.AddRange(level3Toys);
+    }
 
     public ToyObject GetToyFromCode(string code)
     {
-        foreach(ToyObject toy in craftGuide)
+        foreach (ToyObject toy in craftGuide)
         {
-            if(toy.code.Equals(code))
+            if (toy.code.Equals(code))
             {
                 return toy;
             }
@@ -27,7 +39,7 @@ public class CraftingManager : MonoBehaviour
     public string GenerateDropChainCode(List<ToyObject> currentToys)
     {
         string code = "";
-        foreach(ToyObject toy in currentToys)
+        foreach (ToyObject toy in currentToys)
         {
             code += toy.code;
         }
@@ -49,6 +61,4 @@ public class CraftingManager : MonoBehaviour
 
         return result;
     }
-
 }
-

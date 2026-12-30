@@ -30,9 +30,9 @@ public class Tray : HoldableItem, IHolder
         if (item == null) return false;
 
         return (
-            item.Is(ItemName.DYNAMIC_CIRCLE) ||
+            item.Is(ItemName.DYNAMIC_ROUND) ||
             item.Is(ItemName.DYNAMIC_SQUARE) ||
-            item.Is(ItemName.DYNAMIC_HUMAN)
+            item.Is(ItemName.DYNAMIC_HUMAN__SHAPED)
         );
     }
 
@@ -102,17 +102,17 @@ public class Tray : HoldableItem, IHolder
         if (!HasDough()) return;
 
         Dough dough = (Dough)holdingObject;
-        if (item.Is(ItemName.DYNAMIC_CIRCLE))
+        if (item.Is(ItemName.DYNAMIC_ROUND))
         { 
-            dough.SetShape(ItemName.DYNAMIC_CIRCLE);
+            dough.SetShape(ItemName.DYNAMIC_ROUND);
         }
         else if (item.Is(ItemName.DYNAMIC_SQUARE))
         {
             dough.SetShape(ItemName.DYNAMIC_SQUARE);
         }
-        else if (item.Is(ItemName.DYNAMIC_HUMAN))
+        else if (item.Is(ItemName.DYNAMIC_HUMAN__SHAPED))
         {
-            dough.SetShape(ItemName.DYNAMIC_HUMAN);
+            dough.SetShape(ItemName.DYNAMIC_HUMAN__SHAPED);
         }
     }
 

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23585d889f0d23a4dbc379e154f9cdb5, type: 3}
+  m_Name: HardTemp3
+  m_EditorClassIdentifier: Assembly-CSharp::LetterTemplate
+  templateText: 'Dear Santa,
+
+
+    My friends keep calling me fat, but I''m sure
+    I''m not! I''m a good and kind child. I hope they''ll stop teasing me.
+
+
+    Anyway,
+    for Christmas this year, I''d like {toy0}, {cookie0}, {cookie1}, and {cookie2},
+    just like last year. Thank you, Santa!'
+  toySlotCount: 1
+  cookieSlotCount: 3
